@@ -1,0 +1,43 @@
+image: node:18
+
+stages:
+  - build
+  - preview
+  - deploy
+
+cache:
+  paths:
+    - node_modules/
+
+before_script:
+  - npm install -g vercel
+  - npm install
+
+build:
+  stage: build
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - .next
+      - node_modules
+      - package.json
+      - package-lock.json
+
+preview:
+  stage: preview
+  script:
+    - vercel --token=$VERCEL_TOKEN --yes \
+      --project $VERCEL_PROJECT_ID \
+      --org $VERCEL_ORG_ID
+  only:
+    - merge_requests
+
+deploy:
+  stage: deploy
+  script:
+    - vercel --token=$VERCEL_TOKEN --prod --yes \
+      --project $VERCEL_PROJECT_ID \
+      --org $VERCEL_ORG_ID
+  only:
+    - main
