@@ -27,17 +27,13 @@ build:
 preview:
   stage: preview
   script:
-    - vercel --token=$VERCEL_TOKEN --yes \
-      --project $VERCEL_PROJECT_ID \
-      --org $VERCEL_ORG_ID
+    - vercel --token=$VERCEL_TOKEN --yes --project $VERCEL_PROJECT_ID --org $VERCEL_ORG_ID .
   only:
     - merge_requests
 
 deploy:
   stage: deploy
   script:
-    - vercel --token=$VERCEL_TOKEN --prod --yes \
-      --project $VERCEL_PROJECT_ID \
-      --org $VERCEL_ORG_ID
+    - vercel --token=$VERCEL_TOKEN --prod --yes --project $VERCEL_PROJECT_ID --org $VERCEL_ORG_ID
   only:
     - main
