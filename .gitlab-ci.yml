@@ -2,8 +2,8 @@ image: node:18
 
 stages:
   - build
-  - preview
-  - deploy
+  - deploy_preview
+  - deploy_production
 
 cache:
   paths:
@@ -24,16 +24,22 @@ build:
       - package.json
       - package-lock.json
 
-preview:
-  stage: preview
-  script:
-    - vercel --token=$VERCEL_TOKEN --yes .
-  only:
-    - merge_requests
-
-deploy:
+deploy_preview:
   stage: deploy
+  except:
+    - merge_requests
   script:
-    - vercel --token=$VERCEL_TOKEN --prod --yes .
+    - npm install --global vercel
+    - vercel pull --yes --environment=preview --token=$VERCEL_TOKEN
+    - vercel build --token=$VERCEL_TOKEN
+    - vercel deploy --prebuilt  --token=$VERCEL_TOKEN
+
+deploy_production:
+  stage: deploy
   only:
     - main
+  script:
+    - npm install --global vercel
+    - vercel pull --yes --environment=production --token=$VERCEL_TOKEN
+    - vercel build --prod --token=$VERCEL_TOKEN
+    - vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
